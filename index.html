@@ -113,10 +113,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 
 /* ---------- encouragement strip ---------- */
 .strip{background:var(--tint); border:1px solid #d9e9fb; border-radius:16px; padding:13px 18px; display:flex; align-items:center; gap:16px; margin-top:16px}
-.strip__txt{font-size:15px; font-weight:800; margin-inline-start:auto; text-align:start}
-.pill{background:#fff; border-radius:999px; padding:7px 14px; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink2); box-shadow:0 1px 2px rgba(14,39,64,.07); flex:none}
-.pill b{font-size:15px; color:var(--ink); font-weight:800; font-variant-numeric:tabular-nums}
-.pill .dot{background:var(--amber); width:8px; height:8px}
+.strip__txt{font-size:15px; font-weight:800; flex:1; text-align:start; line-height:1.5}
 .only-d{display:inline}
 
 /* ---------- leaderboard ---------- */
@@ -347,9 +344,8 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
       <div class="hero__tiles" id="tiles"></div>
     </section>
 
-    <div class="strip">
+    <div class="strip" id="strip">
       <div class="strip__txt" id="stripTxt"></div>
-      <div class="pill"><span class="dot"></span><span>اليوم</span><b id="todayTotal">0</b><span class="only-d">عقود</span></div>
     </div>
 
     <section class="lb">
@@ -456,16 +452,8 @@ function metrics(){
   var todayTotal=S.people.reduce(function(a,p){return a+p.today;},0);
   return {done:done,remaining:remaining,daysLeft:daysLeft,perDay:perDay,pct:pct,todayTotal:todayTotal};
 }
-function cheerHead(remaining){
-  if(remaining===0) return 'وصلنا الهدف';
-  if(remaining===1) return 'باقي عقد واحد بس';
-  if(remaining===2) return 'باقي عقدين بس';
-  return 'باقي '+remaining+' عقد بس';
-}
-function cheerLine(remaining,cheer){
-  var head=cheerHead(remaining);
-  cheer=String(cheer==null?'':cheer).replace(/\s+/g,' ').trim();
-  return cheer? head+'... '+cheer : head;
+function cheerText(v){
+  return String(v==null?CHEER:v).replace(/\s+/g,' ').trim();
 }
 
 /* ---------- setup screen ---------- */
@@ -565,8 +553,9 @@ function renderBoard(){
     '<div class="tile"><span class="tile__n">'+m.daysLeft+'</span><span class="tile__l">أيام عمل متبقية</span></div>'+
     '<div class="tile"><span class="tile__n">'+m.pct+'<small>%</small></span><span class="tile__l">نسبة الإنجاز</span></div>';
 
-  $('#stripTxt').textContent=cheerLine(m.remaining,S.cheer);
-  $('#todayTotal').textContent=m.todayTotal;
+  var cheer=cheerText(S.cheer), stripEl=$('#strip');
+  if(stripEl) stripEl.style.display=cheer?'':'none';
+  $('#stripTxt').textContent=cheer;
 
   $('#todayDate').textContent=DAYS[now.getDay()]+' '+now.getDate()+' '+MONTHS[now.getMonth()]+' '+now.getFullYear();
 
@@ -725,7 +714,9 @@ function buildCard(){
   var m=metrics(), now=new Date();
   var list=S.people.slice().sort(function(a,b){ return b.today-a.today; });
   var n=list.length;
-  var W=1080, PAD=48, ROW=92, GAP=12, LIST_TOP=830;
+  var cheer=cheerText(S.cheer);
+  var W=1080, PAD=48, ROW=92, GAP=12;
+  var LIST_TOP=cheer?830:728, HEAD_Y=cheer?802:700;
   var H=LIST_TOP+(n?n*(ROW+GAP)-GAP:60)+48;
   var cv=document.createElement('canvas');
   cv.width=W; cv.height=H;
@@ -760,23 +751,18 @@ function buildCard(){
     ct(c,f[0],rx,564,'400 21px '+FF,'#8fa9bf','right');
   });
 
-  /* strip */
-  rr(c,PAD,620,W-PAD*2,104,26); c.fillStyle='#eaf4fd'; c.fill();
-  c.strokeStyle='#d9e9fb'; c.lineWidth=2; c.stroke();
-  var line=cheerLine(m.remaining,S.cheer);
-  var pill='اليوم '+m.todayTotal+' عقود';
-  c.font='700 22px '+FF;
-  var pw=c.measureText(pill).width+64;
-  var avail=(W-PAD-32)-(PAD+32+pw)-18;
-  var fs=28; c.font='800 '+fs+'px '+FF;
-  while(fs>17&&c.measureText(line).width>avail){ fs--; c.font='800 '+fs+'px '+FF; }
-  ct(c,line,W-PAD-32,676+fs*0.36,'800 '+fs+'px '+FF,'#0e2740','right');
-  rr(c,PAD+32,650,pw,60,30); c.fillStyle='#ffffff'; c.fill();
-  c.beginPath(); c.arc(PAD+32+30,680,6,0,Math.PI*2); c.fillStyle='#f2994a'; c.fill();
-  ct(c,pill,PAD+32+pw-26,688,'700 22px '+FF,'#0e2740','right');
+  /* strip: her sentence only, nothing computed */
+  if(cheer){
+    rr(c,PAD,620,W-PAD*2,104,26); c.fillStyle='#eaf4fd'; c.fill();
+    c.strokeStyle='#d9e9fb'; c.lineWidth=2; c.stroke();
+    var avail=(W-PAD-32)-(PAD+32);
+    var fs=28; c.font='800 '+fs+'px '+FF;
+    while(fs>15&&c.measureText(cheer).width>avail){ fs--; c.font='800 '+fs+'px '+FF; }
+    ct(c,cheer,W-PAD-32,672+fs*0.36,'800 '+fs+'px '+FF,'#0e2740','right');
+  }
 
   /* list */
-  ct(c,'الترتيب',W-PAD,802,'800 30px '+FF,'#0e2740','right');
+  ct(c,'الترتيب',W-PAD,HEAD_Y,'800 30px '+FF,'#0e2740','right');
   var max=list.reduce(function(a,p){ return Math.max(a,p.today); },0);
   if(!n){
     rr(c,PAD,LIST_TOP,W-PAD*2,60,22); c.fillStyle='#ffffff'; c.fill();
