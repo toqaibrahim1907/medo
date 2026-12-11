@@ -126,20 +126,20 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 .btn-add span{font-size:17px; line-height:1; font-weight:700}
 .podium{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:8px}
 .pcard{position:relative; border-radius:16px; padding:13px 16px 14px; min-height:120px; background:#fbfdff; border:1px solid #e9f1fa; display:flex; flex-direction:column; justify-content:space-between}
-.pcard--1{background:var(--ink); border-color:var(--ink); color:#fff}
 .pcard__top{display:flex; justify-content:flex-end; min-height:20px}
-.pcard__rank{font-size:13px; font-weight:800; color:#b7c6d6; letter-spacing:.5px}
-.pcard__badge{background:var(--amber); color:#fff; font-size:11px; font-weight:800; padding:2px 10px; border-radius:999px}
-.pcard__bot{display:flex; align-items:flex-end; justify-content:space-between; gap:10px}
+.pcard__rank{font-size:13px; font-weight:800; color:#b7c6d6; letter-spacing:.5px; font-variant-numeric:tabular-nums}
+.pcard__rank--top{color:var(--blue)}
+.pcard__ctl{display:inline-flex; align-items:center; gap:6px; flex:none}
+.pcard .row__btn{width:32px; height:32px; border-radius:10px; font-size:16px}
+.pcard__bot{display:flex; align-items:center; justify-content:space-between; gap:10px}
 .pcard__name{font-size:18px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .pcard__val{font-size:30px; font-weight:900; color:var(--blue); line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap}
-.pcard--1 .pcard__val{color:var(--sky)}
 .pcard__val small{font-size:12px; font-weight:600; color:var(--ink3); margin-inline-start:2px}
-.pcard--1 .pcard__val small{color:#9fbdd6}
 .rows{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(4,auto); grid-auto-flow:column; column-gap:30px}
 .row{display:grid; grid-template-columns:26px minmax(88px,auto) minmax(40px,1fr) 30px 34px 34px 30px; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid #eef4fb; min-height:56px}
 .rows .row:nth-child(-n+3){display:none}
 .row__rank{font-size:12px; font-weight:700; color:#9fb0c2; font-variant-numeric:tabular-nums}
+.row__rank--top{color:var(--blue); font-weight:800}
 .row__name{font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .row__bar{height:6px; border-radius:99px; background:#eef4fb; overflow:hidden; display:block}
 .row__bar i{display:block; height:100%; border-radius:99px; background:var(--blue); transition:width .3s ease}
@@ -153,21 +153,9 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 .row__btn:disabled{opacity:.42; cursor:default; box-shadow:none}
 .row__more{width:30px; height:34px; border-radius:10px; border:0; background:transparent; color:#b3c2d1; display:grid; place-items:center; padding:0; flex:none; transition:background .15s,color .15s}
 .row__more:hover{background:#eef4fb; color:var(--ink)}
-.row--top .row__more{color:#7d9bb8}
-.row--top .row__more:hover{background:#16324c; color:#fff}
 .rows__empty{grid-column:1/-1; text-align:center; color:var(--ink3); font-size:14px; padding:22px 0}
 .pcard__more{position:absolute; top:8px; right:10px; width:26px; height:26px; border-radius:8px; border:0; background:transparent; color:#b3c2d1; display:grid; place-items:center; padding:0; transition:background .15s,color .15s}
 .pcard__more:hover{background:#eef4fb; color:var(--ink)}
-.pcard--1 .pcard__more{color:#7d9bb8}
-.pcard--1 .pcard__more:hover{background:#16324c; color:#fff}
-.row--top{background:var(--ink); color:#fff; border-radius:14px; border-bottom:0; padding:9px 12px; grid-template-columns:26px minmax(88px,auto) minmax(40px,1fr) 30px 34px 34px 30px}
-.row--top .row__rank{color:#7d9bb8}
-.row--top .row__bar{background:#263d53}
-.row--top .row__bar i{background:var(--sky)}
-.row--top .row__btn--plus{background:var(--sky); color:var(--ink); box-shadow:none}
-.row--top .row__btn--plus:hover{background:#93cdf2}
-.row--top .row__btn--minus{background:transparent; border-color:#2f4a63; color:#9fb8cd}
-.row--top .row__btn--minus:hover{background:#16324c}
 .foot{max-width:1380px; margin:0 auto; padding:12px 30px 26px; display:flex; justify-content:space-between; font-size:12px; color:#9fb0c2}
 </style>
 <style>
@@ -252,7 +240,6 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
   .rows{display:block}
   .rows .row:nth-child(-n+3){display:grid}
   .row{grid-template-columns:20px minmax(64px,auto) minmax(40px,1fr) 24px 42px 42px 30px; gap:8px; min-height:58px; padding:6px 2px; border-bottom:1px solid #e6eef8}
-  .row--top{margin:6px 0 2px; padding:6px 10px; border-radius:15px; grid-template-columns:20px minmax(64px,auto) minmax(40px,1fr) 24px 42px 42px 30px}
   .row__name{font-size:16px}
   .row__count{font-size:18px}
   .row__btn{width:42px; height:42px; border-radius:13px; font-size:19px}
@@ -512,19 +499,23 @@ function renderSetup(){
 
 /* ---------- board ---------- */
 function podHTML(p,i){
-  var top=i===0?'<span class="pcard__badge">الأول</span>':'<span class="pcard__rank">'+pad(i+1)+'</span>';
   var unit=p.today===1?'عقد':'عقود';
-  return '<div class="pcard'+(i===0?' pcard--1':'')+'">'+
-    '<button class="pcard__more" type="button" data-manage="'+p.id+'" aria-label="إدارة '+esc(p.name)+'">'+MORE_SVG+'</button>'+
-    '<div class="pcard__top">'+top+'</div>'+
-    '<div class="pcard__bot"><span class="pcard__name">'+esc(p.name)+'</span>'+
-    '<span class="pcard__val">'+p.today+' <small>'+unit+'</small></span></div></div>';
+  var nm=esc(p.name);
+  return '<div class="pcard" data-id="'+p.id+'">'+
+    '<button class="pcard__more" type="button" data-manage="'+p.id+'" aria-label="إدارة '+nm+'">'+MORE_SVG+'</button>'+
+    '<div class="pcard__top"><span class="pcard__rank'+(i<3?' pcard__rank--top':'')+'">'+pad(i+1)+'</span></div>'+
+    '<div class="pcard__bot"><span class="pcard__name">'+nm+'</span>'+
+    '<span class="pcard__val"><span class="pcard__num">'+p.today+'</span> <small>'+unit+'</small></span>'+
+    '<span class="pcard__ctl">'+
+    '<button class="row__btn row__btn--plus" type="button" data-act="1" data-id="'+p.id+'" aria-label="زيادة عقد لـ '+nm+'">+</button>'+
+    '<button class="row__btn row__btn--minus" type="button" data-act="-1" data-id="'+p.id+'" aria-label="خصم عقد من '+nm+'"'+(p.today<=0?' disabled':'')+'>&minus;</button>'+
+    '</span></div></div>';
 }
 function rowHTML(p,i,max){
   var w=max>0?Math.round(p.today/max*100):0;
   var nm=esc(p.name);
-  return '<div class="row'+(i===0?' row--top':'')+'" data-id="'+p.id+'">'+
-    '<span class="row__rank">'+pad(i+1)+'</span>'+
+  return '<div class="row" data-id="'+p.id+'">'+
+    '<span class="row__rank'+(i<3?' row__rank--top':'')+'">'+pad(i+1)+'</span>'+
     '<span class="row__name">'+nm+'</span>'+
     '<span class="row__bar"><i style="width:'+w+'%"></i></span>'+
     '<span class="row__count">'+p.today+'</span>'+
@@ -787,20 +778,20 @@ function buildCard(){
     ct(c,'مفيش موظفين لسه',W/2,LIST_TOP+40,'700 24px '+FF,'#6b7c8f','center');
   }
   list.forEach(function(p,i){
-    var y=LIST_TOP+i*(ROW+GAP), top1=i===0;
+    var y=LIST_TOP+i*(ROW+GAP);
     rr(c,PAD,y,W-PAD*2,ROW,24);
-    c.fillStyle=top1?'#0e2740':'#ffffff'; c.fill();
-    if(!top1){ c.strokeStyle='#eef4fb'; c.lineWidth=2; c.stroke(); }
+    c.fillStyle='#ffffff'; c.fill();
+    c.strokeStyle='#eef4fb'; c.lineWidth=2; c.stroke();
     var rx=W-PAD-32;
-    ct(c,top1?'الأول':pad(i+1),rx,y+58,'700 22px '+FF,top1?'#7d9bb8':'#9fb0c2','right');
-    ct(c,p.name,rx-104,y+58,'700 30px '+FF,top1?'#ffffff':'#0e2740','right');
-    ct(c,String(p.today),208,y+58,'900 34px '+FF,top1?'#ffffff':'#0e2740','right');
+    ct(c,pad(i+1),rx,y+58,'700 22px '+FF,i<3?'#2b7fd0':'#9fb0c2','right');
+    ct(c,p.name,rx-104,y+58,'700 30px '+FF,'#0e2740','right');
+    ct(c,String(p.today),208,y+58,'900 34px '+FF,'#0e2740','right');
     var nw=c.measureText(String(p.today)).width;
-    ct(c,'عقد',208-nw-12,y+56,'400 20px '+FF,top1?'#9fb8cd':'#6b7c8f','right');
+    ct(c,'عقد',208-nw-12,y+56,'400 20px '+FF,'#6b7c8f','right');
     var bx1=250, bx2=620, bwd=bx2-bx1;
-    rr(c,bx1,y+41,bwd,10,5); c.fillStyle=top1?'#263d53':'#eef4fb'; c.fill();
+    rr(c,bx1,y+41,bwd,10,5); c.fillStyle='#eef4fb'; c.fill();
     var pw2=max>0?bwd*(p.today/max):0;
-    if(pw2>0){ rr(c,bx2-Math.max(pw2,7),y+41,Math.max(pw2,7),10,5); c.fillStyle=top1?'#a9d9f7':'#2b7fd0'; c.fill(); }
+    if(pw2>0){ rr(c,bx2-Math.max(pw2,7),y+41,Math.max(pw2,7),10,5); c.fillStyle='#2b7fd0'; c.fill(); }
   });
   return cv;
 }
@@ -989,6 +980,15 @@ function burst(id,dir){
       if(bar) bar.style.width=(max>0?Math.round(p.today/max*100):0)+'%';
       var minus=row.querySelector('.row__btn--minus');
       if(minus) minus.disabled=p.today<=0;
+    }
+    var card=document.querySelector('.pcard[data-id="'+id+'"]');
+    if(card){
+      var pn=card.querySelector('.pcard__num');
+      animateNum(pn,p.today); bump(pn);
+      var pminus=card.querySelector('.row__btn--minus');
+      if(pminus) pminus.disabled=p.today<=0;
+      var pval=card.querySelector('.pcard__val small');
+      if(pval) pval.textContent=(p.today===1?'عقد':'عقود');
     }
     var hd=$('#heroDone');
     if(hd){ animateNum(hd,metrics().done); bump(hd); }
