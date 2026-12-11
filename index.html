@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>لوحة العقود اليومية</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e2740'/%3E%3Crect x='9' y='7' width='14' height='18' rx='3' fill='%23a9d9f7'/%3E%3Crect x='12' y='12' width='8' height='2' rx='1' fill='%230e2740'/%3E%3Crect x='12' y='17' width='5' height='2' rx='1' fill='%230e2740'/%3E%3C/svg%3E">
@@ -39,6 +39,16 @@ button{font-family:inherit; cursor:pointer; color:inherit}
 .dot{width:7px; height:7px; border-radius:50%; background:var(--blue); display:inline-block; flex:none}
 .iconbtn{width:34px; height:34px; border-radius:11px; border:0; background:#f2f6fb; color:#6b7c8f; display:grid; place-items:center; flex:none; transition:background .15s,color .15s}
 .iconbtn:hover{background:#e6eef8; color:var(--ink)}
+button,.btn-step,.row__btn,.row__more,.iconbtn,.btn-add,.btn-primary,.btn-ghost,.btn-danger,.btn-start,.pcard__more,.modal__x,.month,.hero__tgt{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+button{-webkit-user-select:none; user-select:none}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
+.numinput{border:0; background:transparent; padding:0; margin:0; font:inherit; color:inherit; letter-spacing:inherit; width:2.2ch; min-width:1.4ch; text-align:start; outline:none; -webkit-appearance:none; appearance:none; border-radius:0; box-shadow:inset 0 -3px 0 rgba(43,127,208,.16); transition:box-shadow .15s}
+.numinput:focus{box-shadow:inset 0 -3px 0 rgba(43,127,208,.45)}
+.numinput--box{width:100%; border:2px solid #dbe6f2; border-radius:14px; padding:14px 16px; font-size:26px; font-weight:900; color:var(--ink); background:#fff; letter-spacing:0}
+.numinput--box:focus{border-color:var(--blue); box-shadow:0 0 0 5px rgba(43,127,208,.13)}
+.hero__tgt{background:none; border:0; padding:0 0 2px; font:inherit; color:inherit; display:inline-flex; align-items:baseline; gap:4px; border-bottom:1px dashed rgba(255,255,255,.3)}
+.hero__tgt:hover{border-bottom-color:rgba(255,255,255,.65)}
+.hero__tgt b{font-weight:800}
 
 /* ---------- setup ---------- */
 .setup{max-width:1180px; margin:0 auto; padding:36px 30px 56px}
@@ -282,7 +292,7 @@ button{font-family:inherit; cursor:pointer; color:inherit}
     <section class="card">
       <div class="card__head"><span class="tag">01</span><span class="card__label">التارجت الشهري</span></div>
       <div class="target">
-        <div class="target__val"><span class="target__num" data-val="target">200</span><span class="target__unit">عقد</span></div>
+        <div class="target__val"><input class="target__num numinput" data-val="target" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="200" aria-label="التارجت الشهري"><span class="target__unit">عقد</span></div>
         <div class="stepper">
           <button class="btn-step" type="button" data-step="target" data-dir="1" aria-label="زيادة التارجت">+</button>
           <button class="btn-step btn-step--ghost" type="button" data-step="target" data-dir="-1" aria-label="تقليل التارجت">&minus;</button>
@@ -298,7 +308,7 @@ button{font-family:inherit; cursor:pointer; color:inherit}
     <section class="card">
       <div class="card__head"><span class="tag">03</span><span class="card__label">المنجز حتى الآن</span></div>
       <div class="target">
-        <div class="target__val"><span class="target__num" data-val="base">0</span><span class="target__unit">عقد</span></div>
+        <div class="target__val"><input class="target__num numinput" data-val="base" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="0" aria-label="المنجز حتى الآن"><span class="target__unit">عقد</span></div>
         <div class="stepper">
           <button class="btn-step" type="button" data-step="base" data-dir="1" aria-label="زيادة المنجز">+</button>
           <button class="btn-step btn-step--ghost" type="button" data-step="base" data-dir="-1" aria-label="تقليل المنجز">&minus;</button>
@@ -334,7 +344,7 @@ button{font-family:inherit; cursor:pointer; color:inherit}
   <main class="board">
     <section class="hero">
       <div class="hero__main">
-        <div class="hero__meta"><span id="heroMonth"></span> &middot; التارجت <b id="heroTarget">200</b><span class="only-d"> عقد</span></div>
+        <div class="hero__meta"><span id="heroMonth"></span> &middot; <button class="hero__tgt" type="button" id="targetBtn" aria-label="تعديل التارجت" title="تعديل التارجت">التارجت <b id="heroTarget">200</b><span class="only-d"> عقد</span></button></div>
         <div class="hero__big"><span class="hero__num" id="heroDone">0</span><span class="hero__of" dir="ltr" id="heroOf">/ 200</span></div>
         <div class="hero__cap">عقد مسجل</div>
         <div class="barwrap">
@@ -466,14 +476,27 @@ function initDraft(){
   var now=new Date();
   draft={target:200,month:now.getMonth(),year:now.getFullYear(),base:0};
 }
-function paintInto(root){
+function fitNum(el){
+  if(!el||el.tagName!=='INPUT') return;
+  var n=String(el.value||'').length||1;
+  el.style.width=(n+0.7)+'ch';
+}
+function paintEq(root){
   if(!root||!draft) return;
-  root.querySelectorAll('[data-val]').forEach(function(el){ el.textContent=draft[el.getAttribute('data-val')]; });
   var y=draftYear(draft.month);
   var days=workingDaysInMonth(y,draft.month);
   var per=days>0?Math.ceil(draft.target/days):0;
   var eq=root.querySelector('.band__eq');
   if(eq) eq.innerHTML='<b>'+draft.target+'</b> عقد &divide; <b>'+days+'</b> يوم عمل &asymp; <b class="is-amber">'+per+'</b> عقود كل يوم';
+}
+function paintInto(root){
+  if(!root||!draft) return;
+  root.querySelectorAll('[data-val]').forEach(function(el){
+    var v=String(draft[el.getAttribute('data-val')]);
+    if(el.tagName==='INPUT'){ if(el.value!==v) el.value=v; fitNum(el); }
+    else el.textContent=v;
+  });
+  paintEq(root);
   var months=root.querySelector('.months');
   if(months) months.querySelectorAll('[data-month]').forEach(function(b){
     var on=Number(b.getAttribute('data-month'))===draft.month;
@@ -646,6 +669,32 @@ function doDelete(id){
   var ab=$('#addBtn'); if(ab) ab.focus();
 }
 
+/* ---------- edit target from the board ---------- */
+function openTarget(){
+  openModal('تعديل التارجت',
+    '<label class="field"><span>التارجت الشهري</span>'+
+    '<input class="numinput numinput--box" id="boardTarget" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="'+S.target+'" aria-label="التارجت الشهري"></label>'+
+    '<div class="modal__actions">'+
+    '<button class="btn-primary" type="button" id="saveTarget">حفظ</button>'+
+    '<button class="btn-ghost" type="button" data-close>إلغاء</button></div>');
+  var inp=$('#boardTarget');
+  inp.focus();
+  try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){}
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); saveTarget(); } });
+  inp.addEventListener('input',function(){
+    var d=inp.value.replace(/[^\d]/g,'').slice(0,5);
+    if(d!==inp.value) inp.value=d;
+  });
+  $('#saveTarget').addEventListener('click',saveTarget);
+}
+function saveTarget(){
+  var inp=$('#boardTarget'); if(!inp) return;
+  var v=parseInt(inp.value.replace(/[^\d]/g,''),10);
+  if(!v||v<1){ inp.focus(); return; }
+  S.target=Math.min(9999,v);
+  save(); closeModal(); renderBoard();
+}
+
 /* ---------- share card (canvas -> PNG) ---------- */
 function toast(msg){
   var t=$('#toast'); if(!t) return;
@@ -800,7 +849,7 @@ function openSettings(){
   draft={target:S.target,month:S.month,year:S.year,base:S.base};
   openModal('الإعدادات',
     '<div class="mgroup"><div class="card__head"><span class="tag">01</span><span class="card__label">التارجت الشهري</span></div>'+
-      '<div class="target"><div class="target__val"><span class="target__num" data-val="target"></span><span class="target__unit">عقد</span></div>'+
+      '<div class="target"><div class="target__val"><input class="target__num numinput" data-val="target" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" aria-label="التارجت الشهري"><span class="target__unit">عقد</span></div>'+
       '<div class="stepper">'+
       '<button class="btn-step" type="button" data-step="target" data-dir="1" aria-label="زيادة التارجت">+</button>'+
       '<button class="btn-step btn-step--ghost" type="button" data-step="target" data-dir="-1" aria-label="تقليل التارجت">&minus;</button>'+
@@ -808,7 +857,7 @@ function openSettings(){
     '<div class="mgroup"><div class="card__head"><span class="tag">02</span><span class="card__label">الشهر</span></div>'+
       '<div class="months"></div></div>'+
     '<div class="mgroup"><div class="card__head"><span class="tag">03</span><span class="card__label">المنجز حتى الآن</span></div>'+
-      '<div class="target"><div class="target__val"><span class="target__num" data-val="base"></span><span class="target__unit">عقد</span></div>'+
+      '<div class="target"><div class="target__val"><input class="target__num numinput" data-val="base" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" aria-label="المنجز حتى الآن"><span class="target__unit">عقد</span></div>'+
       '<div class="stepper">'+
       '<button class="btn-step" type="button" data-step="base" data-dir="1" aria-label="زيادة المنجز">+</button>'+
       '<button class="btn-step btn-step--ghost" type="button" data-step="base" data-dir="-1" aria-label="تقليل المنجز">&minus;</button>'+
@@ -823,7 +872,7 @@ function openSettings(){
   paintInto(body);
   $('#saveSettings').addEventListener('click',function(){
     S.target=draft.target; S.month=draft.month; S.year=draft.year;
-    S.base=Math.min(draft.base,draft.target);
+    S.base=draft.base;
     save(); closeModal(); renderBoard();
   });
   $('#resetAll').addEventListener('click',function(){
@@ -850,7 +899,7 @@ function showSetup(){
 function start(){
   if(!draft) return;
   S={target:draft.target, year:draft.year, month:draft.month,
-     base:Math.min(draft.base,draft.target), extra:0,
+     base:draft.base, extra:0,
      people:SEED.map(function(n,i){ return {id:'p'+(i+1), name:n, today:0}; }),
      day:dateKey(new Date())};
   save();
@@ -887,7 +936,6 @@ function onClick(e){
     var d=Number(step.getAttribute('data-dir'));
     if(kind==='target'){
       draft.target=Math.max(1,Math.min(9999,draft.target+d*5));
-      if(draft.base>draft.target) draft.base=draft.target;
     } else {
       draft.base=Math.max(0,Math.min(draft.target,draft.base+d));
     }
@@ -903,6 +951,26 @@ function onClick(e){
     var host2=mo.closest('#setupView, #modalBody');
     if(host2) paintInto(host2);
   }
+}
+function onNumInput(e){
+  var el=e.target;
+  if(!el||el.tagName!=='INPUT'||!el.hasAttribute('data-val')||!draft) return;
+  var digits=el.value.replace(/[^\d]/g,'').slice(0,5);
+  if(digits!==el.value) el.value=digits;
+  fitNum(el);
+  var v=digits?parseInt(digits,10):0;
+  var kind=el.getAttribute('data-val');
+  if(kind==='target'){
+    draft.target=Math.max(1,Math.min(9999,v||1));
+  } else {
+    draft.base=Math.max(0,Math.min(9999,v));
+  }
+  paintEq(el.closest('#setupView, #modalBody'));
+}
+function onNumBlur(e){
+  var el=e.target;
+  if(!el||el.tagName!=='INPUT'||!el.hasAttribute('data-val')||!draft) return;
+  paintInto(el.closest('#setupView, #modalBody'));
 }
 function onKeydown(e){
   if($('#modal').hidden) return;
@@ -921,9 +989,13 @@ function onKeydown(e){
 S=load();
 document.addEventListener('click',onClick);
 document.addEventListener('keydown',onKeydown);
+document.addEventListener('input',onNumInput);
+document.addEventListener('blur',onNumBlur,true);
+document.addEventListener('gesturestart',function(e){ e.preventDefault(); },{passive:false});
 $('#addBtn').addEventListener('click',openAdd);
 $('#settingsBtn').addEventListener('click',openSettings);
 $('#shareBtn').addEventListener('click',shareBoard);
+$('#targetBtn').addEventListener('click',openTarget);
 warmFonts();
 $('#startBtn').addEventListener('click',start);
 if(S){ roll(); showBoard(); } else { showSetup(); }
