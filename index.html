@@ -47,6 +47,9 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 .numinput:focus{box-shadow:inset 0 -3px 0 rgba(43,127,208,.45)}
 .numinput--box{width:100%; border:2px solid #dbe6f2; border-radius:14px; padding:14px 16px; font-size:26px; font-weight:900; color:var(--ink); background:#fff; letter-spacing:0}
 .numinput--box:focus{border-color:var(--blue); box-shadow:0 0 0 5px rgba(43,127,208,.13)}
+.txtinput{width:100%; box-sizing:border-box; border:2px solid #dbe6f2; border-radius:14px; padding:13px 15px; font-family:inherit; font-size:16px; font-weight:600; color:var(--ink); background:#fff; outline:none; transition:border-color .15s, box-shadow .15s}
+.txtinput::placeholder{color:#a9b8c6}
+.txtinput:focus{border-color:var(--blue); box-shadow:0 0 0 5px rgba(43,127,208,.13)}
 .hero__tgt{background:none; border:0; padding:0 0 2px; font:inherit; color:inherit; display:inline-flex; align-items:baseline; gap:4px; border-bottom:1px dashed rgba(255,255,255,.3)}
 .hero__tgt:hover{border-bottom-color:rgba(255,255,255,.65)}
 .hero__tgt b{font-weight:800}
@@ -383,6 +386,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 'use strict';
 
 var KEY='contractsBoard.v1';
+var CHEER='همتكم عالية ونوصل قبل الموعد';
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var SEED=['ضي','خلود','أنفال','أسماء','رهام','نوف','مها','وجدان','أشواق','سليمان','أذار'];
@@ -425,6 +429,7 @@ function load(){
     if(!s||typeof s!=='object'||!Array.isArray(s.people)) return null;
     s.target=Number(s.target)||0; s.base=Number(s.base)||0; s.extra=Number(s.extra)||0;
     s.month=Number(s.month)||0; s.year=Number(s.year)||new Date().getFullYear();
+    s.cheer=(typeof s.cheer==='string')?s.cheer:CHEER;
     s.people=s.people.map(function(p,i){return {id:p.id||('p'+(i+1)),name:String(p.name||''),today:Number(p.today)||0};});
     return s;
   }catch(e){ return null; }
@@ -450,6 +455,17 @@ function metrics(){
   var pct=S.target>0?Math.round(done/S.target*100):0;
   var todayTotal=S.people.reduce(function(a,p){return a+p.today;},0);
   return {done:done,remaining:remaining,daysLeft:daysLeft,perDay:perDay,pct:pct,todayTotal:todayTotal};
+}
+function cheerHead(remaining){
+  if(remaining===0) return 'وصلنا الهدف';
+  if(remaining===1) return 'باقي عقد واحد بس';
+  if(remaining===2) return 'باقي عقدين بس';
+  return 'باقي '+remaining+' عقد بس';
+}
+function cheerLine(remaining,cheer){
+  var head=cheerHead(remaining);
+  cheer=String(cheer==null?'':cheer).replace(/\s+/g,' ').trim();
+  return cheer? head+'... '+cheer : head;
 }
 
 /* ---------- setup screen ---------- */
@@ -549,13 +565,7 @@ function renderBoard(){
     '<div class="tile"><span class="tile__n">'+m.daysLeft+'</span><span class="tile__l">أيام عمل متبقية</span></div>'+
     '<div class="tile"><span class="tile__n">'+m.pct+'<small>%</small></span><span class="tile__l">نسبة الإنجاز</span></div>';
 
-  var tail='<span class="only-d"> ونوصل قبل الموعد</span>';
-  var line;
-  if(m.remaining===0) line='وصلنا الهدف... همتكم عالية<span class="only-d"> وزيادة كمان</span>';
-  else if(m.remaining===1) line='باقي عقد واحد بس... همتكم عالية'+tail;
-  else if(m.remaining===2) line='باقي عقدين بس... همتكم عالية'+tail;
-  else line='باقي '+m.remaining+' عقد بس... همتكم عالية'+tail;
-  $('#stripTxt').innerHTML=line;
+  $('#stripTxt').textContent=cheerLine(m.remaining,S.cheer);
   $('#todayTotal').textContent=m.todayTotal;
 
   $('#todayDate').textContent=DAYS[now.getDay()]+' '+now.getDate()+' '+MONTHS[now.getMonth()]+' '+now.getFullYear();
@@ -753,15 +763,14 @@ function buildCard(){
   /* strip */
   rr(c,PAD,620,W-PAD*2,104,26); c.fillStyle='#eaf4fd'; c.fill();
   c.strokeStyle='#d9e9fb'; c.lineWidth=2; c.stroke();
-  var line;
-  if(m.remaining===0) line='وصلنا الهدف... همتكم عالية وزيادة كمان';
-  else if(m.remaining===1) line='باقي عقد واحد بس... همتكم عالية ونوصل قبل الموعد';
-  else if(m.remaining===2) line='باقي عقدين بس... همتكم عالية ونوصل قبل الموعد';
-  else line='باقي '+m.remaining+' عقد بس... همتكم عالية ونوصل قبل الموعد';
-  ct(c,line,W-PAD-32,686,'800 28px '+FF,'#0e2740','right');
+  var line=cheerLine(m.remaining,S.cheer);
   var pill='اليوم '+m.todayTotal+' عقود';
   c.font='700 22px '+FF;
   var pw=c.measureText(pill).width+64;
+  var avail=(W-PAD-32)-(PAD+32+pw)-18;
+  var fs=28; c.font='800 '+fs+'px '+FF;
+  while(fs>17&&c.measureText(line).width>avail){ fs--; c.font='800 '+fs+'px '+FF; }
+  ct(c,line,W-PAD-32,676+fs*0.36,'800 '+fs+'px '+FF,'#0e2740','right');
   rr(c,PAD+32,650,pw,60,30); c.fillStyle='#ffffff'; c.fill();
   c.beginPath(); c.arc(PAD+32+30,680,6,0,Math.PI*2); c.fillStyle='#f2994a'; c.fill();
   ct(c,pill,PAD+32+pw-26,688,'700 22px '+FF,'#0e2740','right');
@@ -833,7 +842,7 @@ function download(blob,fname){
 }
 
 function openSettings(){
-  draft={target:S.target,month:S.month,year:S.year,base:S.base};
+  draft={target:S.target,month:S.month,year:S.year,base:S.base,cheer:S.cheer||''};
   openModal('الإعدادات',
     '<div class="mgroup"><div class="card__head"><span class="tag">01</span><span class="card__label">الهدف الشهري</span></div>'+
       '<div class="target"><div class="target__val"><input class="target__num numinput" data-val="target" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" aria-label="الهدف الشهري"><span class="target__unit">عقد</span></div>'+
@@ -849,6 +858,9 @@ function openSettings(){
       '<button class="btn-step" type="button" data-step="base" data-dir="1" aria-label="زيادة المنجز">+</button>'+
       '<button class="btn-step btn-step--ghost" type="button" data-step="base" data-dir="-1" aria-label="تقليل المنجز">&minus;</button>'+
       '</div></div></div>'+
+    '<div class="mgroup"><div class="card__head"><span class="tag">04</span><span class="card__label">جملة التحفيز</span></div>'+
+      '<input class="txtinput" id="cheerInput" type="text" maxlength="70" autocomplete="off" enterkeyhint="done" aria-label="جملة التحفيز">'+
+      '</div>'+
     '<div class="band__eq" data-eq></div>'+
     '<div class="modal__actions">'+
     '<button class="btn-primary" type="button" id="saveSettings">حفظ</button>'+
@@ -857,9 +869,12 @@ function openSettings(){
   var body=$('#modalBody');
   body.querySelector('.months').innerHTML=monthRail(draft.month);
   paintInto(body);
+  var ci=$('#cheerInput');
+  if(ci){ ci.value=draft.cheer; ci.addEventListener('input',function(){ draft.cheer=ci.value; }); }
   $('#saveSettings').addEventListener('click',function(){
     S.target=draft.target; S.month=draft.month; S.year=draft.year;
     S.base=draft.base;
+    S.cheer=String(draft.cheer||'').replace(/\s+/g,' ').trim();
     save(); closeModal(); renderBoard();
   });
   $('#resetAll').addEventListener('click',function(){
@@ -886,7 +901,7 @@ function showSetup(){
 function start(){
   if(!draft) return;
   S={target:draft.target, year:draft.year, month:draft.month,
-     base:draft.base, extra:0,
+     base:draft.base, extra:0, cheer:CHEER,
      people:SEED.map(function(n,i){ return {id:'p'+(i+1), name:n, today:0}; }),
      day:dateKey(new Date())};
   save();
