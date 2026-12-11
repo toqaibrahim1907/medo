@@ -416,13 +416,22 @@ function workingDaysLeft(y,m,now){
 var S=null;
 var draft=null;
 var ticker=null;
+var recovered=false;
 
-function load(){
+function readRecord(k){
   try{
-    var raw=localStorage.getItem(KEY);
+    var raw=localStorage.getItem(k);
     if(!raw) return null;
     var s=JSON.parse(raw);
     if(!s||typeof s!=='object'||!Array.isArray(s.people)) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function load(){
+  try{
+    var s=readRecord(KEY);
+    if(!s){ s=readRecord(KEY+'.prev'); if(s) recovered=true; }
+    if(!s) return null;
     s.target=Number(s.target)||0; s.base=Number(s.base)||0; s.extra=Number(s.extra)||0;
     s.month=Number(s.month)||0; s.year=Number(s.year)||new Date().getFullYear();
     s.cheer=(typeof s.cheer==='string')?s.cheer:CHEER;
@@ -431,11 +440,15 @@ function load(){
   }catch(e){ return null; }
 }
 function save(){
-  try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
+  if(!S) return;
+  try{
+    if(readRecord(KEY)) localStorage.setItem(KEY+'.prev',localStorage.getItem(KEY));
+    localStorage.setItem(KEY,JSON.stringify(S));
+  }catch(e){}
 }
 function metrics(){
   var now=new Date();
-  var done=S.base+S.extra;
+  var done=S.base+S.people.reduce(function(a,p){return a+p.today;},0);
   var remaining=Math.max(S.target-done,0);
   var daysLeft=workingDaysLeft(S.year,S.month,now);
   var perDay=remaining<=0?0:(daysLeft>0?Math.ceil(remaining/daysLeft):remaining);
@@ -841,8 +854,7 @@ function openSettings(){
     '<div class="band__eq" data-eq></div>'+
     '<div class="modal__actions">'+
     '<button class="btn-primary" type="button" id="saveSettings">حفظ</button>'+
-    '<button class="btn-ghost" type="button" data-close>إلغاء</button></div>'+
-    '<button class="modal__reset" type="button" id="resetAll">مسح البيانات والبدء من جديد</button>');
+    '<button class="btn-ghost" type="button" data-close>إلغاء</button></div>');
   var body=$('#modalBody');
   body.querySelector('.months').innerHTML=monthRail(draft.month);
   paintInto(body);
@@ -853,11 +865,6 @@ function openSettings(){
     S.base=draft.base;
     S.cheer=String(draft.cheer||'').replace(/\s+/g,' ').trim();
     save(); closeModal(); renderBoard();
-  });
-  $('#resetAll').addEventListener('click',function(){
-    if(!window.confirm('مسح كل البيانات والرجوع لشاشة البداية؟')) return;
-    try{ localStorage.removeItem(KEY); }catch(e){}
-    S=null; closeModal(); showSetup();
   });
 }
 
@@ -878,7 +885,7 @@ function showSetup(){
 function start(){
   if(!draft) return;
   S={target:draft.target, year:draft.year, month:draft.month,
-     base:draft.base, extra:0, cheer:CHEER,
+     base:draft.base, cheer:CHEER,
      people:SEED.map(function(n,i){ return {id:'p'+(i+1), name:n, today:0}; })};
   save();
   showBoard();
@@ -897,8 +904,8 @@ function onClick(e){
     S.people.forEach(function(p){ if(p.id===id) person=p; });
     if(!person) return;
     var before=person.today;
-    if(dir>0){ person.today++; S.extra++; }
-    else if(person.today>0){ person.today--; S.extra=Math.max(0,S.extra-1); }
+    if(dir>0){ person.today++; }
+    else if(person.today>0){ person.today--; }
     if(person.today===before) return;
     save();
     burst(id,dir);
@@ -1037,7 +1044,7 @@ $('#shareBtn').addEventListener('click',shareBoard);
 $('#targetBtn').addEventListener('click',openTarget);
 warmFonts();
 $('#startBtn').addEventListener('click',start);
-if(S){ showBoard(); } else { showSetup(); }
+if(S){ if(recovered) save(); showBoard(); } else { showSetup(); }
 
 })();
 </script>
