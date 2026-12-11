@@ -89,7 +89,6 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 .hero__big{display:flex; align-items:baseline; gap:10px; margin-top:2px}
 .hero__num{font-size:86px; font-weight:900; line-height:.95; letter-spacing:-3px; font-variant-numeric:tabular-nums}
 .hero__of{font-size:30px; font-weight:800; color:#b7c6d6; font-variant-numeric:tabular-nums}
-.hero__cap{font-size:12px; color:var(--ink3)}
 .barwrap{margin-top:20px}
 .bar-track{position:relative; height:10px; border-radius:99px; background:var(--line)}
 .bar-fill{position:absolute; inset-block:0; inset-inline-start:0; background:var(--sky); border-radius:99px; transition:width .35s ease}
@@ -223,7 +222,6 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
   .hero__big{margin-top:0; gap:8px}
   .hero__num{font-size:64px; letter-spacing:-2px}
   .hero__of{font-size:22px; color:#4d6d8e}
-  .hero__cap{display:none}
   .hero__tiles{display:none}
   .barwrap{margin-top:14px}
   .bar-track{height:7px; background:#263d53}
@@ -337,7 +335,6 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
       <div class="hero__main">
         <div class="hero__meta"><span id="heroMonth"></span> &middot; <button class="hero__tgt" type="button" id="targetBtn" aria-label="تعديل الهدف" title="تعديل الهدف">الهدف <b id="heroTarget">200</b><span class="only-d"> عقد</span></button></div>
         <div class="hero__big"><span class="hero__num" id="heroDone">0</span><span class="hero__of" dir="ltr" id="heroOf">/ 200</span></div>
-        <div class="hero__cap">عقد مسجل</div>
         <div class="barwrap">
           <div class="bar-track"><div class="bar-fill" id="heroFill"></div><div class="bar-mark" id="heroMark"></div></div>
           <div class="axis"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span></div>
@@ -737,7 +734,6 @@ function buildCard(){
   ct(c,String(m.done),R,368,'800 132px '+FF,'#ffffff','right');
   var wn=c.measureText(String(m.done)).width;
   ct(c,'/ '+S.target,R-wn-18,368,'600 52px '+FF,'#6f92b3','right','ltr');
-  ct(c,'عقد مسجل',R,406,'400 22px '+FF,'#8fa9bf','right');
 
   var bw=R-L, by=440, bh=14;
   rr(c,L,by,bw,bh,7); c.fillStyle='#1e3a56'; c.fill();
@@ -772,7 +768,6 @@ function buildCard(){
 
   /* list */
   ct(c,'الترتيب',W-PAD,802,'800 30px '+FF,'#0e2740','right');
-  ct(c,n+' موظف',PAD,800,'400 22px '+FF,'#6b7c8f','left');
   var max=list.reduce(function(a,p){ return Math.max(a,p.today); },0);
   if(!n){
     rr(c,PAD,LIST_TOP,W-PAD*2,60,22); c.fillStyle='#ffffff'; c.fill();
