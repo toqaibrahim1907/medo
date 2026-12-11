@@ -367,7 +367,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
           <h2 class="lb__t">الترتيب</h2>
           <span class="lb__c" id="lbCount"></span>
         </div>
-        <button class="btn-add" type="button" id="addBtn"><span>+</span> إضافة موظفة</button>
+        <button class="btn-add" type="button" id="addBtn"><span>+</span> إضافة موظف</button>
       </div>
       <div class="podium" id="podium"></div>
       <div class="rows" id="rows"></div>
@@ -572,8 +572,8 @@ function renderBoard(){
   if(!S.people.length){
     $('#podium').innerHTML='';
     $('#rows').style.gridTemplateRows='auto';
-    $('#rows').innerHTML='<div class="rows__empty">مفيش موظفات لسه</div>';
-    $('#lbCount').textContent='0 موظفة';
+    $('#rows').innerHTML='<div class="rows__empty">مفيش موظفين لسه</div>';
+    $('#lbCount').textContent='0 موظف';
     return;
   }
   var list=S.people.slice().sort(function(a,b){return b.today-a.today;});
@@ -583,7 +583,7 @@ function renderBoard(){
   var max=list.reduce(function(a,p){return Math.max(a,p.today);},0);
   $('#podium').innerHTML=list.slice(0,3).map(podHTML).join('');
   $('#rows').innerHTML=list.map(function(p,i){return rowHTML(p,i,max);}).join('');
-  $('#lbCount').textContent=S.people.length+' موظفة';
+  $('#lbCount').textContent=S.people.length+' موظف';
 }
 
 /* ---------- modal ---------- */
@@ -604,9 +604,9 @@ function closeModal(){
   lastFocus=null;
 }
 function openAdd(){
-  openModal('إضافة موظفة',
-    '<label class="field"><span>اسم الموظفة</span>'+
-    '<input id="nameInput" type="text" placeholder="اكتبي الاسم" autocomplete="off" maxlength="40" enterkeyhint="done"></label>'+
+  openModal('إضافة موظف',
+    '<label class="field"><span>الاسم</span>'+
+    '<input id="nameInput" type="text" placeholder="اسم الموظف" autocomplete="off" maxlength="40" enterkeyhint="done"></label>'+
     '<div class="modal__actions">'+
     '<button class="btn-primary" type="button" id="addConfirm">إضافة</button>'+
     '<button class="btn-ghost" type="button" data-close>إلغاء</button></div>');
@@ -630,13 +630,13 @@ function submitAdd(){
 /* ---------- manage employee ---------- */
 function openManage(id){
   var p=findPerson(id); if(!p) return;
-  openModal('تعديل الموظفة',
-    '<label class="field"><span>اسم الموظفة</span>'+
+  openModal('تعديل الاسم',
+    '<label class="field"><span>الاسم</span>'+
     '<input id="editName" type="text" value="'+esc(p.name)+'" autocomplete="off" maxlength="40" enterkeyhint="done"></label>'+
     '<div class="modal__actions">'+
     '<button class="btn-primary" type="button" id="saveName">حفظ</button>'+
     '<button class="btn-ghost" type="button" data-close>إلغاء</button></div>'+
-    '<button class="modal__reset modal__reset--danger" type="button" id="askDelete">حذف الموظفة</button>');
+    '<button class="modal__reset modal__reset--danger" type="button" id="askDelete">حذف من اللوحة</button>');
   var inp=$('#editName');
   inp.focus();
   try{ inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){}
@@ -653,8 +653,8 @@ function saveName(id){
 }
 function confirmDelete(id){
   var p=findPerson(id); if(!p) return;
-  openModal('حذف موظفة',
-    '<p class="confirm__txt">هتشيلي <b>'+esc(p.name)+'</b> من اللوحة؟</p>'+
+  openModal('تأكيد الحذف',
+    '<p class="confirm__txt">حذف <b>'+esc(p.name)+'</b> من اللوحة؟</p>'+
     '<div class="modal__actions">'+
     '<button class="btn-danger" type="button" id="delYes">حذف</button>'+
     '<button class="btn-ghost" type="button" data-close>إلغاء</button></div>');
@@ -780,11 +780,11 @@ function buildCard(){
 
   /* list */
   ct(c,'الترتيب',W-PAD,802,'800 30px '+FF,'#0e2740','right');
-  ct(c,n+' موظفة',PAD,800,'400 22px '+FF,'#6b7c8f','left');
+  ct(c,n+' موظف',PAD,800,'400 22px '+FF,'#6b7c8f','left');
   var max=list.reduce(function(a,p){ return Math.max(a,p.today); },0);
   if(!n){
     rr(c,PAD,LIST_TOP,W-PAD*2,60,22); c.fillStyle='#ffffff'; c.fill();
-    ct(c,'مفيش موظفات لسه',W/2,LIST_TOP+40,'700 24px '+FF,'#6b7c8f','center');
+    ct(c,'مفيش موظفين لسه',W/2,LIST_TOP+40,'700 24px '+FF,'#6b7c8f','center');
   }
   list.forEach(function(p,i){
     var y=LIST_TOP+i*(ROW+GAP), top1=i===0;
@@ -829,7 +829,7 @@ function shareBoard(){
   }).then(function(res){
     if(res==='downloaded') toast('الصورة اتحفظت في التنزيلات');
   }).catch(function(){
-    toast('مش قادرة أعمل الصورة على المتصفح ده');
+    toast('مش ممكن أعمل الصورة على المتصفح ده');
   }).then(function(){
     if(btn) btn.disabled=false;
   });
@@ -876,7 +876,7 @@ function openSettings(){
     save(); closeModal(); renderBoard();
   });
   $('#resetAll').addEventListener('click',function(){
-    if(!window.confirm('هيتمسح كل شيء ونرجع لشاشة البداية. متأكدة؟')) return;
+    if(!window.confirm('مسح كل البيانات والرجوع لشاشة البداية؟')) return;
     try{ localStorage.removeItem(KEY); }catch(e){}
     S=null; closeModal(); showSetup();
   });
@@ -888,7 +888,7 @@ function showBoard(){
   $('#boardView').hidden=false;
   renderBoard();
   if(ticker) clearInterval(ticker);
-  ticker=setInterval(function(){ if(!S) return; roll(); renderBoard(); },60000);
+  ticker=setInterval(function(){ if(!S||rankTimer) return; roll(); renderBoard(); },60000);
 }
 function showSetup(){
   $('#boardView').hidden=true;
@@ -918,12 +918,12 @@ function onClick(e){
     var person=null;
     S.people.forEach(function(p){ if(p.id===id) person=p; });
     if(!person) return;
+    var before=person.today;
     if(dir>0){ person.today++; S.extra++; }
     else if(person.today>0){ person.today--; S.extra=Math.max(0,S.extra-1); }
+    if(person.today===before) return;
     save();
-    renderBoard();
-    var again=document.querySelector('[data-id="'+id+'"][data-act="'+dir+'"]');
-    if(again) again.focus();
+    burst(id,dir);
     return;
   }
 
@@ -951,6 +951,58 @@ function onClick(e){
     var host2=mo.closest('#setupView, #modalBody');
     if(host2) paintInto(host2);
   }
+}
+var rankTimer=null;
+var lastAct=null;
+function bump(el){
+  if(!el||!el.animate) return;
+  try{
+    el.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:220,easing:'ease-out'});
+  }catch(e){}
+}
+function animateNum(el,to){
+  if(!el) return;
+  var from=parseInt(String(el.textContent).replace(/[^0-9-]/g,''),10);
+  if(isNaN(from)||from===to){ el.textContent=String(to); return; }
+  var t0=null, dur=260;
+  if(el._raf) cancelAnimationFrame(el._raf);
+  function step(ts){
+    if(t0===null) t0=ts;
+    var k=Math.min(1,(ts-t0)/dur);
+    var e=1-Math.pow(1-k,3);
+    el.textContent=String(Math.round(from+(to-from)*e));
+    if(k<1){ el._raf=requestAnimationFrame(step); }
+    else { el.textContent=String(to); el._raf=null; }
+  }
+  el._raf=requestAnimationFrame(step);
+}
+function burst(id,dir){
+  var p=findPerson(id);
+  lastAct={id:id,dir:dir};
+  if(p){
+    var row=document.querySelector('.row[data-id="'+id+'"]');
+    if(row){
+      var cnt=row.querySelector('.row__count');
+      animateNum(cnt,p.today); bump(cnt);
+      var max=S.people.reduce(function(a,q){ return Math.max(a,q.today); },0);
+      var bar=row.querySelector('.row__bar i');
+      if(bar) bar.style.width=(max>0?Math.round(p.today/max*100):0)+'%';
+      var minus=row.querySelector('.row__btn--minus');
+      if(minus) minus.disabled=p.today<=0;
+    }
+    var hd=$('#heroDone');
+    if(hd){ animateNum(hd,metrics().done); bump(hd); }
+  }
+  if(rankTimer) clearTimeout(rankTimer);
+  rankTimer=setTimeout(function(){
+    rankTimer=null;
+    var hadFocus=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-act');
+    renderBoard();
+    if(hadFocus&&lastAct){
+      var again=document.querySelector('[data-id="'+lastAct.id+'"][data-act="'+lastAct.dir+'"]');
+      if(again&&again.focus) again.focus({preventScroll:true});
+    }
+  },700);
 }
 function onNumInput(e){
   var el=e.target;
