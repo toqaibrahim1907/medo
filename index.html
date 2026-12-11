@@ -433,15 +433,6 @@ function load(){
 function save(){
   try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
 }
-function roll(){
-  if(!S) return false;
-  var k=dateKey(new Date());
-  if(S.day!==k){
-    S.people.forEach(function(p){p.today=0;});
-    S.day=k; save(); return true;
-  }
-  return false;
-}
 function metrics(){
   var now=new Date();
   var done=S.base+S.extra;
@@ -876,7 +867,7 @@ function showBoard(){
   $('#boardView').hidden=false;
   renderBoard();
   if(ticker) clearInterval(ticker);
-  ticker=setInterval(function(){ if(!S||rankTimer) return; roll(); renderBoard(); },60000);
+  ticker=setInterval(function(){ if(!S||rankTimer) return; renderBoard(); },60000);
 }
 function showSetup(){
   $('#boardView').hidden=true;
@@ -888,8 +879,7 @@ function start(){
   if(!draft) return;
   S={target:draft.target, year:draft.year, month:draft.month,
      base:draft.base, extra:0, cheer:CHEER,
-     people:SEED.map(function(n,i){ return {id:'p'+(i+1), name:n, today:0}; }),
-     day:dateKey(new Date())};
+     people:SEED.map(function(n,i){ return {id:'p'+(i+1), name:n, today:0}; })};
   save();
   showBoard();
 }
@@ -1047,7 +1037,7 @@ $('#shareBtn').addEventListener('click',shareBoard);
 $('#targetBtn').addEventListener('click',openTarget);
 warmFonts();
 $('#startBtn').addEventListener('click',start);
-if(S){ roll(); showBoard(); } else { showSetup(); }
+if(S){ showBoard(); } else { showSetup(); }
 
 })();
 </script>
